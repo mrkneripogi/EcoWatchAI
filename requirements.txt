@@ -17,4 +17,4 @@ numpy==1.26.4
 # tensorflow==2.16.1
 # opencv-python==4.10.0.84
 
-gunicorn
+gunicornh5py==3.11.0
