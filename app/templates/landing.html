@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}EcoWatch AI — Smarter Waste Monitoring for Parañaque{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+{% block main_class %}landing-main{% endblock %}
+
+{% block content %}
+<header class="landing-nav reveal">
+  <a class="brand" href="{{ url_for('auth.landing') }}">
+    <span class="brand-mark">EW</span>
+    <span class="brand-text">EcoWatch<span class="brand-accent">AI</span></span>
+  </a>
+  <div class="landing-nav-links">
+    <a href="{{ url_for('auth.public_dashboard') }}" class="btn btn-ghost">Public Dashboard</a>
+    <a href="{{ url_for('auth.crew_schedule') }}" class="btn btn-ghost">Crew Schedules</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Login</a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content reveal">
+    <span class="pill">AI-Powered Environmental Monitoring</span>
+    <h1>Cleaner communities,<br><span class="gradient-text">smarter waste response.</span></h1>
+    <p class="hero-sub">
+      EcoWatch AI lets residents of Parañaque City report waste incidents with a
+      photo and location. Our AI classifies the waste, flags severity, and routes
+      it straight to the right barangay for faster cleanup.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Report Waste Now</a>
+      <a href="{{ url_for('auth.public_dashboard') }}" class="btn btn-ghost btn-lg">View Public Dashboard</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>16</strong><span>Barangays covered</span></div>
+      <div><strong>4</strong><span>Waste categories</span></div>
+      <div><strong>AI</strong><span>Auto-classification</span></div>
+    </div>
+  </div>
+  <div class="hero-visual reveal">
+    <div class="glass-orb"></div>
+    <div class="floating-card card-1">♻️ Recyclable · 88%</div>
+    <div class="floating-card card-2">⚠️ High severity</div>
+    <div class="floating-card card-3">📍 Don Bosco</div>
+  </div>
+</section>
+
+<section class="features">
+  <h2 class="section-title reveal">How EcoWatch AI helps</h2>
+  <div class="feature-grid">
+    <div class="glass-card feature reveal">
+      <div class="feature-icon">🧠</div>
+      <h3>AI Classification</h3>
+      <p>Uploaded photos are automatically classified into biodegradable,
+         recyclable, hazardous, or residual waste with a severity rating.</p>
+    </div>
+    <div class="glass-card feature reveal">
+      <div class="feature-icon">🗺️</div>
+      <h3>Hotspot Mapping</h3>
+      <p>Reports plot onto live maps so officials can see where waste keeps
+         piling up and act on the worst areas first.</p>
+    </div>
+    <div class="glass-card feature reveal">
+      <div class="feature-icon">⚡</div>
+      <h3>Faster Response</h3>
+      <p>Reports route automatically to the correct barangay admin, cutting out
+         manual intake and speeding up collection.</p>
+    </div>
+  </div>
+</section>
+
+<section class="roles">
+  <h2 class="section-title reveal">Built for everyone in the loop</h2>
+  <div class="role-grid">
+    <div class="glass-card role-card reveal">
+      <h3>Residents</h3>
+      <p>Snap a photo, pick your barangay, and track your report from pending to
+         resolved with live notifications.</p>
+    </div>
+    <div class="glass-card role-card reveal">
+      <h3>Barangay Admins</h3>
+      <p>Manage incoming reports for your barangay, update statuses, plan
+         collection runs, and see local analytics.</p>
+    </div>
+    <div class="glass-card role-card reveal">
+      <h3>City Officers</h3>
+      <p>Monitor citywide trends, find hotspots, compare barangays, and export
+         data for environmental planning.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band reveal">
+  <h2>Ready to report a waste incident?</h2>
+  <p>Join EcoWatch AI and help keep Parañaque City clean.</p>
+  <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create your account</a>
+</section>
+
+<footer class="landing-footer">
+  <p>EcoWatch AI · A COMP 019 Application Development project · Polytechnic University of the Philippines — Parañaque City Campus</p>
+</footer>
+{% endblock %}

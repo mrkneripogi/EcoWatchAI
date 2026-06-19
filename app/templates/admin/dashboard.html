@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Barangay Dashboard — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>{{ barangay.name }} Dashboard</h1>
+    <p class="muted">Waste reports and analytics for your barangay.</p>
+  </div>
+  <a href="{{ url_for('admin.reports') }}" class="btn btn-primary">Manage Reports</a>
+</div>
+
+<div class="stat-grid six">
+  <div class="glass-card stat-card reveal"><span class="stat-label">Total</span><span class="stat-value">{{ summary.total }}</span></div>
+  <div class="glass-card stat-card reveal accent-amber"><span class="stat-label">Pending</span><span class="stat-value">{{ summary.pending }}</span></div>
+  <div class="glass-card stat-card reveal accent-blue"><span class="stat-label">In Progress</span><span class="stat-value">{{ summary.in_progress }}</span></div>
+  <div class="glass-card stat-card reveal accent-violet"><span class="stat-label">Scheduled</span><span class="stat-value">{{ summary.scheduled }}</span></div>
+  <div class="glass-card stat-card reveal accent-green"><span class="stat-label">Resolved</span><span class="stat-value">{{ summary.resolved }}</span></div>
+  <div class="glass-card stat-card reveal accent-red"><span class="stat-label">High Severity</span><span class="stat-value">{{ summary.high_severity }}</span></div>
+</div>
+
+<div class="chart-grid">
+  <div class="glass-card panel reveal"><h2>Reports by Status</h2><canvas id="statusChart"></canvas></div>
+  <div class="glass-card panel reveal"><h2>By Category</h2><canvas id="categoryChart"></canvas></div>
+  <div class="glass-card panel reveal"><h2>By Severity</h2><canvas id="severityChart"></canvas></div>
+</div>
+
+<div class="two-col">
+  <div class="glass-card panel reveal">
+    <div class="panel-head"><h2>Report Map</h2></div>
+    <div id="reportMap" class="map-box"></div>
+  </div>
+
+  <div class="glass-card panel reveal">
+    <div class="panel-head"><h2>Recent Reports</h2><a href="{{ url_for('admin.reports') }}" class="link">View all</a></div>
+    <table class="data-table">
+      <thead><tr><th>Ticket</th><th>Title</th><th>Severity</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in recent %}
+      <tr onclick="window.location='{{ url_for('admin.report_detail', report_id=r.id) }}'">
+        <td><span class="mono">{{ r.ticket_no }}</span></td>
+        <td>{{ r.title }}</td>
+        <td><span class="sev sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
+        <td><span class="status-badge s-{{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+      {% if not recent %}<tr><td colspan="4" class="empty-row">No reports yet.</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="glass-card panel reveal">
+  <div class="panel-head"><h2>Upcoming Collection Schedules</h2><a href="{{ url_for('admin.schedules') }}" class="link">Manage</a></div>
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for s in schedules %}
+    <tr><td>{{ s.schedule_date.strftime('%b %d, %Y') }}</td><td>{{ s.time_slot }}</td>
+      <td>{{ s.vehicle_no }}</td><td><span class="status-badge sc-{{ s.status }}">{{ s.status }}</span></td></tr>
+    {% endfor %}
+    {% if not schedules %}<tr><td colspan="4" class="empty-row">No schedules yet.</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  EcoWatch.renderBarChart('statusChart', {{ charts.by_status|tojson }}, 'Reports');
+  EcoWatch.renderDoughnut('categoryChart', {{ charts.by_category|tojson }});
+  EcoWatch.renderBarChart('severityChart', {{ charts.by_severity|tojson }}, 'Reports', true);
+  EcoWatch.initMap('reportMap', "{{ url_for('api.map_data') }}", [{{ barangay.latitude or 14.49 }}, {{ barangay.longitude or 121.02 }}]);
+</script>
+{% endblock %}

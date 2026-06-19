@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Login — EcoWatch AI{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-brand-panel reveal">
+    <a class="brand brand-lg" href="{{ url_for('auth.landing') }}">
+      <span class="brand-mark">EW</span>
+      <span class="brand-text">EcoWatch<span class="brand-accent">AI</span></span>
+    </a>
+    <h2>Welcome back.</h2>
+    <p>Sign in to report waste incidents, manage your barangay, or monitor the
+       city's environmental data.</p>
+    <ul class="auth-points">
+      <li>Track your reports in real time</li>
+      <li>AI-classified waste categories</li>
+      <li>Live hotspot mapping</li>
+    </ul>
+  </div>
+
+  <div class="auth-form-panel reveal">
+    <div class="glass-card auth-card">
+      <h1>Sign in</h1>
+      <p class="muted">Enter your credentials to continue.</p>
+      <form method="POST" action="{{ url_for('auth.login') }}" class="form">
+        <label>Email
+          <input type="email" name="email" required autofocus placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input type="password" name="password" required placeholder="••••••••">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+      <p class="auth-alt">No account yet?
+        <a href="{{ url_for('auth.register') }}">Register as a resident</a>
+      </p>
+
+
+    </div>
+  </div>
+</div>
+{% endblock %}

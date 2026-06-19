@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Resident Dashboard — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>Hello, {{ current_user.full_name.split(' ')[0] }} 👋</h1>
+    <p class="muted">Here's an overview of your waste reports.</p>
+  </div>
+  <a href="{{ url_for('resident.submit') }}" class="btn btn-primary">+ Report Waste</a>
+</div>
+
+<div class="stat-grid">
+  <div class="glass-card stat-card reveal">
+    <span class="stat-label">Total Reports</span>
+    <span class="stat-value">{{ summary.total }}</span>
+    <span class="stat-foot">All time</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-amber">
+    <span class="stat-label">Pending</span>
+    <span class="stat-value">{{ summary.pending }}</span>
+    <span class="stat-foot">Awaiting review</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-blue">
+    <span class="stat-label">In Progress</span>
+    <span class="stat-value">{{ summary.in_progress }}</span>
+    <span class="stat-foot">Being handled</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-green">
+    <span class="stat-label">Resolved</span>
+    <span class="stat-value">{{ summary.resolved }}</span>
+    <span class="stat-foot">Completed</span>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="glass-card panel reveal">
+    <div class="panel-head">
+      <h2>Recent Reports</h2>
+      <a href="{{ url_for('resident.reports') }}" class="link">View all</a>
+    </div>
+    {% if recent %}
+    <table class="data-table">
+      <thead><tr><th>Ticket</th><th>Title</th><th>Category</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in recent %}
+        <tr onclick="window.location='{{ url_for('resident.report_detail', report_id=r.id) }}'">
+          <td><span class="mono">{{ r.ticket_no }}</span></td>
+          <td>{{ r.title }}</td>
+          <td><span class="cat-chip" style="--c: {{ r.category_color }}">{{ r.waste_category or '—' }}</span></td>
+          <td><span class="status-badge s-{{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      <p>No reports yet.</p>
+      <a href="{{ url_for('resident.submit') }}" class="btn btn-primary">Submit your first report</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="glass-card panel reveal">
+    <div class="panel-head"><h2>Notifications</h2>
+      <a href="{{ url_for('resident.notifications') }}" class="link">View all</a></div>
+    {% if notifications %}
+    <ul class="notif-list">
+      {% for n in notifications %}
+      <li class="{{ 'unread' if not n.is_read }}">
+        <strong>{{ n.title }}</strong>
+        <span>{{ n.message }}</span>
+        <time>{{ n.created_at.strftime('%b %d, %H:%M') }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty"><p>No notifications.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

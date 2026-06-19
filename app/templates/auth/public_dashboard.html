@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Public Dashboard — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>Public Environmental Dashboard</h1>
+    <p class="muted">Live, anonymized monitoring of solid waste concerns across Parañaque City.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Report a Waste Incident</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="glass-card stat-card reveal">
+    <span class="stat-label">Total Submissions</span>
+    <span class="stat-value">{{ summary.total }}</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-green">
+    <span class="stat-label">Resolved Reports</span>
+    <span class="stat-value">{{ summary.resolved }}</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-blue">
+    <span class="stat-label">Resolution Rate</span>
+    <span class="stat-value">{{ summary.resolved_rate }}%</span>
+  </div>
+  <div class="glass-card stat-card reveal accent-red">
+    <span class="stat-label">High Severity Cases</span>
+    <span class="stat-value">{{ summary.high_severity }}</span>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="glass-card panel reveal">
+    <div class="panel-head">
+      <h2>Waste Hotspot Map (Public View)</h2>
+    </div>
+    <div id="publicMap" class="map-box tall" style="height: 380px;"></div>
+  </div>
+
+  <div class="glass-card panel reveal" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <h2>Cleanliness Leaderboard (Top Barangays)</h2>
+      <p class="muted" style="font-size:0.85rem; margin-bottom: 1rem;">Active reports logged per barangay.</p>
+      <ul class="rank-list">
+        {% for name, count in top_barangays %}
+        <li style="display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--line);">
+          <span class="rank-name" style="font-weight: 500;">{{ loop.index }}. Barangay {{ name }}</span>
+          <span class="rank-count" style="font-weight: 700; color: var(--forest);">{{ count }}</span>
+        </li>
+        {% endfor %}
+        {% if not top_barangays %}
+        <li class="muted">No reports filed yet.</li>
+        {% endif %}
+      </ul>
+    </div>
+    
+    <div class="cta-band" style="margin-top: 1.5rem; padding: 1.2rem; border-radius: var(--radius-sm); background: rgba(107, 142, 110, 0.1); border: 1px solid var(--line); text-align: center;">
+      <h3 style="font-size:1rem; margin-bottom:0.4rem;">Are you a resident of Parañaque City?</h3>
+      <p style="font-size:0.85rem; margin-bottom:0.8rem;" class="muted">You can actively participate in keeping your community clean by reporting waste concerns directly.</p>
+      <div style="display: flex; gap: 0.6rem; justify-content: center;">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Log In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chart-grid two">
+  <div class="glass-card panel reveal">
+    <h2>Reports by Category</h2>
+    <canvas id="categoryChart"></canvas>
+  </div>
+  <div class="glass-card panel reveal">
+    <h2>Incident Status Distribution</h2>
+    <canvas id="statusChart"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Render metrics charts
+  EcoWatch.renderDoughnut('categoryChart', {{ by_category|tojson }});
+  EcoWatch.renderBarChart('statusChart', {{ by_status|tojson }}, 'Reports', false);
+  
+  // Render map using the anonymized public endpoint
+  EcoWatch.initMap('publicMap', "{{ url_for('api.public_map_data') }}", [14.49, 121.01], 12);
+</script>
+{% endblock %}

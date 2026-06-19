@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}City Dashboard — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>Citywide Environmental Dashboard</h1><p class="muted">Parañaque City waste monitoring overview.</p></div>
+  <a href="{{ url_for('city.export_reports') }}" class="btn btn-primary">⬇ Export CSV</a>
+</div>
+
+<div class="stat-grid">
+  <div class="glass-card stat-card reveal"><span class="stat-label">Total Reports</span><span class="stat-value">{{ summary.total }}</span></div>
+  <div class="glass-card stat-card reveal accent-blue"><span class="stat-label">Barangays</span><span class="stat-value">{{ summary.barangays }}</span></div>
+  <div class="glass-card stat-card reveal accent-green"><span class="stat-label">Resolved Rate</span><span class="stat-value">{{ summary.resolved_rate }}%</span></div>
+  <div class="glass-card stat-card reveal accent-red"><span class="stat-label">High Severity</span><span class="stat-value">{{ summary.high_severity }}</span></div>
+</div>
+
+<div class="chart-grid two">
+  <div class="glass-card panel reveal"><h2>Reports by Barangay</h2><canvas id="barangayChart"></canvas></div>
+  <div class="glass-card panel reveal"><h2>Reports by Category</h2><canvas id="categoryChart"></canvas></div>
+</div>
+
+<div class="glass-card panel reveal"><h2>Monthly Trend</h2><canvas id="trendChart" height="90"></canvas></div>
+
+<div class="two-col">
+  <div class="glass-card panel reveal">
+    <div class="panel-head"><h2>Hotspot Map</h2></div>
+    <div id="cityMap" class="map-box tall"></div>
+  </div>
+  <div class="glass-card panel reveal">
+    <h2>Top Barangays</h2>
+    <ul class="rank-list">
+      {% for name, count in top %}
+      <li><span class="rank-name">{{ loop.index }}. {{ name }}</span><span class="rank-count">{{ count }}</span></li>
+      {% endfor %}
+    </ul>
+    <h2 style="margin-top:1.5rem">Recent High-Priority</h2>
+    <table class="data-table compact">
+      <tbody>
+      {% for r in high_priority %}
+      <tr><td><span class="mono">{{ r.ticket_no }}</span></td><td>{{ r.barangay.name }}</td>
+        <td><span class="sev sev-high">{{ r.severity }}</span></td></tr>
+      {% endfor %}
+      {% if not high_priority %}<tr><td class="empty-row">No high-severity reports.</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  EcoWatch.renderBarChart('barangayChart', {{ by_barangay|tojson }}, 'Reports');
+  EcoWatch.renderDoughnut('categoryChart', {{ by_category|tojson }});
+  EcoWatch.renderTrend('trendChart', {{ trends|tojson }});
+  EcoWatch.initMap('cityMap', "{{ url_for('api.map_data') }}", [14.49, 121.01], 12);
+</script>
+{% endblock %}

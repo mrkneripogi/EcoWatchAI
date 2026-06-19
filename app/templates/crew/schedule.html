@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Collection Crew Schedules — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>Collection Crew Schedules</h1>
+    <p class="muted">Upcoming waste collection runs across Parañaque City.</p>
+  </div>
+</div>
+
+<div class="glass-card panel reveal" style="margin-bottom: 1.5rem; padding: 1.2rem;">
+  <form method="GET" action="{{ url_for('auth.crew_schedule') }}" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 0.4rem;">
+      <label style="font-weight: 600; font-size: 0.85rem;">Filter by Barangay</label>
+      <select name="barangay_id" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--line);">
+        <option value="">All Barangays</option>
+        {% for b in barangays %}
+        <option value="{{ b.id }}" {% if filters.barangay_id == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    
+    <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 0.4rem;">
+      <label style="font-weight: 600; font-size: 0.85rem;">Vehicle Number</label>
+      <input type="text" name="vehicle_no" value="{{ filters.vehicle_no or '' }}" placeholder="e.g. TRK-456" 
+             style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--line);">
+    </div>
+    
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.2rem;">Filter</button>
+      <a href="{{ url_for('auth.crew_schedule') }}" class="btn btn-ghost" style="padding: 0.5rem 1.2rem;">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="schedules-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem;">
+  {% for s in schedules %}
+  <div class="glass-card panel reveal" style="border-left: 5px solid {% if s.status == 'Ongoing' %}var(--blue){% else %}var(--forest){% endif %}; position: relative; margin-bottom: 0;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem;">
+      <h3 style="font-size: 1.1rem; margin-bottom: 0;">Barangay {{ s.barangay.name }}</h3>
+      <span class="sev {% if s.status == 'Ongoing' %}sev-high{% else %}sev-low{% endif %}" style="font-size: 0.75rem; padding: 2px 8px; border-radius: 20px;">
+        {{ s.status }}
+      </span>
+    </div>
+    
+    <div style="margin-bottom: 0.8rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.3rem;">
+      <div>📅 <strong>Date:</strong> {{ s.schedule_date.strftime('%B %d, %Y') }}</div>
+      <div>🕒 <strong>Time:</strong> {{ s.time_slot or 'Not specified' }}</div>
+      <div>🚚 <strong>Vehicle:</strong> <span class="mono">{{ s.vehicle_no or 'N/A' }}</span></div>
+    </div>
+    
+    {% if s.crew_notes %}
+    <div style="background: rgba(0,0,0,0.03); padding: 0.6rem; border-radius: 8px; font-size: 0.85rem; border-top: 1px solid var(--line);">
+      📝 <strong>Notes:</strong> {{ s.crew_notes }}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="glass-card panel reveal" style="grid-column: 1 / -1; text-align: center; padding: 2.5rem;">
+    <p class="muted" style="margin-bottom: 0;">No active or planned collection schedules found matching filters.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

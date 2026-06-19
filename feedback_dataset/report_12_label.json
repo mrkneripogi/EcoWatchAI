@@ -1,0 +1,11 @@
+{
+    "report_id": 12,
+    "ticket_no": "EW-TEST-FEEDBACK-4cdc3217",
+    "description": "Organic garbage",
+    "original_category": "Recyclable",
+    "original_severity": "Low",
+    "corrected_category": "Biodegradable",
+    "corrected_severity": "Moderate",
+    "image_filename": "report_12_test_image.png",
+    "timestamp": "2026-06-19T06:37:06.257330"
+}

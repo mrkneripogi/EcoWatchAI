@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}500 — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="glass-card error-card">
+    <div class="error-code">500</div>
+    <h1>Something Went Wrong</h1>
+    <p>An internal error occurred. Please try again later.</p>
+    <a href="{{ url_for('auth.landing') }}" class="btn btn-primary">Back to home</a>
+  </div>
+</div>
+{% endblock %}

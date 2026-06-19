@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ report.ticket_no }} — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <a href="{{ url_for('resident.reports') }}" class="link">&larr; Back to my reports</a>
+    <h1>{{ report.title }}</h1>
+    <p class="muted"><span class="mono">{{ report.ticket_no }}</span> ·
+      <span class="status-badge s-{{ report.status|replace(' ','') }}">{{ report.status }}</span></p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <div class="glass-card panel reveal">
+      <h2>Incident Details</h2>
+      {% if report.image_path %}
+      <img class="report-image" src="{{ url_for('static', filename=report.image_path) }}" alt="Waste photo">
+      {% else %}
+      <div class="no-image">No image uploaded</div>
+      {% endif %}
+      <p class="report-desc">{{ report.description or 'No description provided.' }}</p>
+
+      <div class="detail-meta">
+        <div><span class="meta-label">Resident</span><span>{{ report.resident.full_name }}</span></div>
+        <div><span class="meta-label">Barangay</span><span>{{ report.barangay.name }}</span></div>
+        <div><span class="meta-label">Location</span>
+          <span>{{ report.readable_address or '—' }}
+          {% if report.latitude %}({{ report.latitude }}, {{ report.longitude }}){% endif %}</span></div>
+        <div><span class="meta-label">Submitted</span><span>{{ report.date_submitted.strftime('%b %d, %Y %H:%M') }}</span></div>
+        {% if report.date_resolved %}
+        <div><span class="meta-label">Resolved</span><span>{{ report.date_resolved.strftime('%b %d, %Y %H:%M') }}</span></div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if report.status == 'Resolved' %}
+    <div class="glass-card panel reveal">
+      <h2>Your Feedback</h2>
+      {% if report.feedback %}
+        <div class="feedback-done">
+          <div class="stars">{% for i in range(report.feedback.rating) %}★{% endfor %}{% for i in range(5 - report.feedback.rating) %}☆{% endfor %}</div>
+          <p>{{ report.feedback.comment or 'No comment.' }}</p>
+        </div>
+      {% else %}
+        <form method="POST" action="{{ url_for('resident.submit_feedback', report_id=report.id) }}" class="form">
+          <label>Rating
+            <select name="rating">
+              <option value="5">★★★★★ Excellent</option>
+              <option value="4">★★★★ Good</option>
+              <option value="3">★★★ Okay</option>
+              <option value="2">★★ Poor</option>
+              <option value="1">★ Bad</option>
+            </select>
+          </label>
+          <label>Comment
+            <textarea name="comment" rows="3" placeholder="How was the response?"></textarea>
+          </label>
+          <button class="btn btn-primary">Submit Feedback</button>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-side">
+    <div class="glass-card panel reveal">
+      <h2>AI Classification</h2>
+      <div class="ai-block">
+        <div class="ai-cat" style="--c: {{ report.category_color }}">{{ report.waste_category or 'Unclassified' }}</div>
+        
+        {% if report.ai_status %}
+        <div class="ai-row" style="margin-bottom: 0.5rem; align-items: center;">
+          <span>AI Status</span>
+          {% if report.ai_status == 'AI Verified' %}
+          <span class="status-badge s-Resolved">{{ report.ai_status }}</span>
+          {% elif report.ai_status == 'Needs Review' %}
+          <span class="status-badge s-Pending">{{ report.ai_status }}</span>
+          {% else %}
+          <span class="status-badge s-Rejected" style="font-size:0.7rem;">{{ report.ai_status }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="ai-row"><span>Severity</span><span class="sev sev-{{ report.severity|lower }}">{{ report.severity }}</span></div>
+        <div class="ai-row"><span>Confidence</span><span>{{ report.ai_confidence }}%</span></div>
+        <div class="ai-row"><span>Priority</span><span>{{ report.priority_score }}</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width: {{ report.ai_confidence }}%"></div></div>
+        <p class="ai-explain">{{ report.ai_explanation }}</p>
+      </div>
+    </div>
+
+    <div class="glass-card panel reveal">
+      <h2>Status Timeline</h2>
+      <ul class="timeline">
+        {% for h in history %}
+        <li class="timeline-item">
+          <span class="timeline-dot s-{{ h.new_status|replace(' ','') }}"></span>
+          <div class="timeline-body">
+            <strong>{{ h.new_status }}</strong>
+            <p>{{ h.notes }}</p>
+            <time>{{ h.created_at.strftime('%b %d, %Y %H:%M') }}</time>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

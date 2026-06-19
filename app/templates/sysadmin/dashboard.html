@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}System Admin — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>System Administration</h1><p class="muted">Overall system summary and recent activity.</p></div>
+</div>
+
+<div class="stat-grid five">
+  <div class="glass-card stat-card reveal"><span class="stat-label">Total Users</span><span class="stat-value">{{ summary.total_users }}</span></div>
+  <div class="glass-card stat-card reveal accent-green"><span class="stat-label">Active Users</span><span class="stat-value">{{ summary.active_users }}</span></div>
+  <div class="glass-card stat-card reveal accent-blue"><span class="stat-label">Residents</span><span class="stat-value">{{ summary.residents }}</span></div>
+  <div class="glass-card stat-card reveal accent-amber"><span class="stat-label">Reports</span><span class="stat-value">{{ summary.total_reports }}</span></div>
+  <div class="glass-card stat-card reveal accent-violet"><span class="stat-label">Barangays</span><span class="stat-value">{{ summary.total_barangays }}</span></div>
+</div>
+
+<div class="quick-links reveal">
+  <a href="{{ url_for('sysadmin.users') }}" class="glass-card quick-card"><span>👥</span><strong>Manage Users</strong><p>Create admins & officers</p></a>
+  <a href="{{ url_for('sysadmin.barangays') }}" class="glass-card quick-card"><span>🏘️</span><strong>Barangays</strong><p>View & add records</p></a>
+  <a href="{{ url_for('sysadmin.audit_logs') }}" class="glass-card quick-card"><span>📋</span><strong>Audit Logs</strong><p>System activity trail</p></a>
+</div>
+
+<div class="glass-card panel reveal">
+  <div class="panel-head"><h2>Recent Activity</h2><a href="{{ url_for('sysadmin.audit_logs') }}" class="link">View all</a></div>
+  <table class="data-table">
+    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.created_at.strftime('%b %d, %H:%M') }}</td>
+      <td>{{ log.user.full_name if log.user else 'System' }}</td>
+      <td><span class="action-chip">{{ log.action }}</span></td>
+      <td class="muted">{{ log.details or '—' }}</td>
+    </tr>
+    {% endfor %}
+    {% if not logs %}<tr><td colspan="4" class="empty-row">No activity yet.</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My Reports — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>My Reports</h1><p class="muted">All the incidents you've reported.</p></div>
+  <a href="{{ url_for('resident.submit') }}" class="btn btn-primary">+ New Report</a>
+</div>
+
+<div class="filter-bar reveal">
+  <a href="{{ url_for('resident.reports') }}" class="chip {{ 'active' if not active_status }}">All</a>
+  {% for s in ['Pending','In Progress','Scheduled','Resolved','Rejected'] %}
+  <a href="{{ url_for('resident.reports', status=s) }}" class="chip {{ 'active' if active_status == s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+<div class="glass-card panel reveal">
+{% if reports %}
+<table class="data-table">
+  <thead><tr><th>Ticket</th><th>Title</th><th>Barangay</th><th>Category</th><th>Severity</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+    <tr onclick="window.location='{{ url_for('resident.report_detail', report_id=r.id) }}'">
+      <td><span class="mono">{{ r.ticket_no }}</span></td>
+      <td>{{ r.title }}</td>
+      <td>{{ r.barangay.name }}</td>
+      <td><span class="cat-chip" style="--c: {{ r.category_color }}">{{ r.waste_category or '—' }}</span></td>
+      <td><span class="sev sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
+      <td><span class="status-badge s-{{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+      <td>{{ r.date_submitted.strftime('%b %d, %Y') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>No reports found for this filter.</p></div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Submit Report — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>Report a Waste Incident</h1>
+    <p class="muted">Upload a photo, describe the issue, and pin the location.</p>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('resident.submit') }}" enctype="multipart/form-data"
+      class="glass-card panel reveal submit-form" id="reportForm">
+  <div class="submit-grid">
+    <div>
+      <label>Report Title *
+        <input type="text" name="title" required placeholder="e.g. Overflowing bin near the canal"
+               value="{{ form.title or '' }}">
+      </label>
+
+      <label>Description
+        <textarea name="description" rows="4"
+          placeholder="Describe the waste: type, amount, and any hazards. Keywords like 'overflowing', 'plastic', 'battery' help the AI classify it.">{{ form.description or '' }}</textarea>
+      </label>
+
+      <label>Barangay *
+        <select name="barangay_id" required>
+          <option value="">Select barangay</option>
+          {% for b in barangays %}
+          <option value="{{ b.id }}" data-lat="{{ b.latitude }}" data-lng="{{ b.longitude }}"
+            {% if form.barangay_id == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="form-row">
+        <label>Latitude
+          <input type="text" name="latitude" id="latField" value="{{ form.latitude or '' }}" placeholder="14.4884">
+        </label>
+        <label>Longitude
+          <input type="text" name="longitude" id="lngField" value="{{ form.longitude or '' }}" placeholder="121.0290">
+        </label>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="useBarangayCoords" style="margin-bottom: 1rem;">Use barangay coordinates</button>
+
+      <!-- Map Picker -->
+      <div style="margin-bottom: 1rem;">
+        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Select Location on Map</label>
+        <div id="pickerMap" style="height: 250px; border-radius: var(--radius-sm); border: 1px solid var(--line);"></div>
+        <p class="muted" style="font-size: 0.78rem; margin-top: 0.3rem; margin-bottom: 0.5rem;">Click on the map to pin the location, or select a barangay above to center the map.</p>
+      </div>
+
+      <label>Readable Address (optional)
+        <input type="text" name="readable_address" value="{{ form.readable_address or '' }}"
+               placeholder="Street, landmark, Parañaque City">
+      </label>
+    </div>
+
+    <div>
+      <label>Waste Photo</label>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" name="image" id="imageInput" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+        <div class="upload-placeholder" id="uploadPlaceholder">
+          <div class="upload-icon">📷</div>
+          <p><strong>Drag &amp; drop</strong> or click to upload</p>
+          <span class="muted">PNG, JPG, JPEG, WEBP · max 5MB</span>
+        </div>
+        <img id="imagePreview" class="upload-preview" alt="Preview" hidden>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="clearImage" hidden>Remove image</button>
+    </div>
+  </div>
+
+  <div class="submit-actions">
+    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+      <span class="btn-label">Submit Report</span>
+      <span class="btn-spinner" hidden></span>
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  EcoWatch.initUpload();
+  EcoWatch.initBarangayCoords();
+  EcoWatch.initSubmitSpinner();
+  
+  document.addEventListener("DOMContentLoaded", function() {
+    EcoWatch.initPickerMap("pickerMap", "latField", "lngField");
+  });
+</script>
+{% endblock %}

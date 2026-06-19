@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Collection Schedules — {{ barangay.name }}{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>Collection Schedules</h1><p class="muted">Plan and track garbage collection for {{ barangay.name }}.</p></div>
+</div>
+
+<div class="two-col schedule-layout">
+  <div class="glass-card panel reveal">
+    <h2>New Schedule</h2>
+    <form method="POST" action="{{ url_for('admin.create_schedule') }}" class="form">
+      <label>Date * <input type="date" name="schedule_date" required></label>
+      <label>Time Slot <input type="text" name="time_slot" placeholder="06:00 - 10:00 AM"></label>
+      <label>Vehicle No. <input type="text" name="vehicle_no" placeholder="PQ-DUMP-04"></label>
+      <label>Crew Notes <textarea name="crew_notes" rows="3" placeholder="Route notes, reminders..."></textarea></label>
+      <button class="btn btn-primary">Create Schedule</button>
+    </form>
+  </div>
+
+  <div class="glass-card panel reveal">
+    <h2>All Schedules</h2>
+    {% if schedules %}
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for s in schedules %}
+      <tr>
+        <td>{{ s.schedule_date.strftime('%b %d, %Y') }}</td>
+        <td>{{ s.time_slot or '—' }}</td>
+        <td>{{ s.vehicle_no or '—' }}</td>
+        <td><span class="status-badge sc-{{ s.status }}">{{ s.status }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.update_schedule', schedule_id=s.id) }}" class="inline-form">
+            <select name="status" onchange="this.form.submit()">
+              {% for st in statuses %}
+              <option value="{{ st }}" {% if s.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+      </tr>
+      {% if s.crew_notes %}<tr class="note-row"><td colspan="5"><span class="muted">↳ {{ s.crew_notes }}</span></td></tr>{% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><p>No schedules yet. Create one on the left.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Register — EcoWatch AI{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-brand-panel reveal">
+    <a class="brand brand-lg" href="{{ url_for('auth.landing') }}">
+      <span class="brand-mark">EW</span>
+      <span class="brand-text">EcoWatch<span class="brand-accent">AI</span></span>
+    </a>
+    <h2>Join EcoWatch AI.</h2>
+    <p>Create a free resident account and start reporting waste incidents in your
+       barangay today.</p>
+  </div>
+
+  <div class="auth-form-panel reveal">
+    <div class="glass-card auth-card">
+      <h1>Create account</h1>
+      <p class="muted">Resident registration</p>
+      <form method="POST" action="{{ url_for('auth.register') }}" class="form">
+        <label>Full name
+          <input type="text" name="full_name" required value="{{ form.full_name or '' }}">
+        </label>
+        <label>Email
+          <input type="email" name="email" required value="{{ form.email or '' }}">
+        </label>
+        <div class="form-row">
+          <label>Password
+            <input type="password" name="password" required minlength="6">
+          </label>
+          <label>Confirm password
+            <input type="password" name="confirm_password" required minlength="6">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Contact number
+            <input type="text" name="contact_number" value="{{ form.contact_number or '' }}">
+          </label>
+          <label>Barangay
+            <select name="barangay_id">
+              <option value="">Select barangay</option>
+              {% for b in barangays %}
+              <option value="{{ b.id }}" {% if form.barangay_id == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <label>Address
+          <input type="text" name="address" value="{{ form.address or '' }}">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+      <p class="auth-alt">Already registered?
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>Notifications</h1><p class="muted">Updates on your reports.</p></div>
+  {% if notifications %}
+  <form method="POST" action="{{ url_for('resident.mark_all_read') }}">
+    <button class="btn btn-ghost">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="glass-card panel reveal">
+{% if notifications %}
+<ul class="notif-list big">
+  {% for n in notifications %}
+  <li class="{{ 'unread' if not n.is_read }}">
+    {% if n.report_id %}
+    <a href="{{ url_for('resident.report_detail', report_id=n.report_id) }}" class="notif-link">
+    {% endif %}
+      <strong>{{ n.title }}</strong>
+      <span>{{ n.message }}</span>
+      <time>{{ n.created_at.strftime('%b %d, %Y · %H:%M') }}</time>
+    {% if n.report_id %}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p>You have no notifications.</p></div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+# --- Core web framework ---
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Werkzeug==3.0.3
+
+# --- MySQL driver ---
+PyMySQL==1.1.1
+
+# --- Environment + images ---
+python-dotenv==1.0.1
+Pillow==10.4.0
+numpy==1.26.4
+
+# --- Optional AI stack (the app runs fine WITHOUT these) ---
+# Uncomment to enable TensorFlow model mode:
+# tensorflow==2.16.1
+# opencv-python==4.10.0.84
+
+gunicorn

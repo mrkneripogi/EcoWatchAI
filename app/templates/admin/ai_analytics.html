@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}AI Analytics & Hotspots — EcoWatch AI{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <h1>AI Analytics & Hotspots</h1>
+    <p class="muted">Monitor model accuracy, prediction performance, and spatial incident density clusters.</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="GET" class="glass-card panel reveal filter-form">
+  <div class="filter-row">
+    <label>Barangay
+      <select name="barangay_id">
+        <option value="">All Barangays</option>
+        {% for b in barangays %}
+        <option value="{{ b.id }}" {% if filters.get('barangay_id') == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>From <input type="date" name="date_from" value="{{ filters.get('date_from','') }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ filters.get('date_to','') }}"></label>
+    <div class="filter-actions">
+      <button class="btn btn-primary btn-sm">Apply Filters</button>
+      <a href="{{ request.path }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+<!-- AI Metrics Cards -->
+<div class="stat-grid six reveal">
+  <div class="glass-card stat-card accent-green">
+    <span class="stat-label">Total Predictions</span>
+    <span class="stat-value">{{ metrics.total_predictions }}</span>
+    <span class="stat-foot">AI-classified reports</span>
+  </div>
+  <div class="glass-card stat-card accent-blue">
+    <span class="stat-label">Accuracy Rate</span>
+    <span class="stat-value">{{ metrics.accuracy_rate }}%</span>
+    <span class="stat-foot">Based on human reviews</span>
+  </div>
+  <div class="glass-card stat-card accent-amber">
+    <span class="stat-label">Review Rate</span>
+    <span class="stat-value">{{ metrics.review_rate }}%</span>
+    <span class="stat-foot">Confidence below 85%</span>
+  </div>
+  <div class="glass-card stat-card accent-red">
+    <span class="stat-label">Corrected</span>
+    <span class="stat-value">{{ metrics.corrected_predictions }}</span>
+    <span class="stat-foot">Human overrides logged</span>
+  </div>
+  <div class="glass-card stat-card accent-violet">
+    <span class="stat-label">Avg Confidence</span>
+    <span class="stat-value">{{ metrics.average_confidence }}%</span>
+    <span class="stat-foot">AI classifier certainty</span>
+  </div>
+  <div class="glass-card stat-card">
+    <span class="stat-label">Avg Latency</span>
+    <span class="stat-value">{{ metrics.average_response_time }}<span style="font-size: 1rem; font-weight: normal; color: var(--muted);">ms</span></span>
+    <span class="stat-foot">Inference response time</span>
+  </div>
+</div>
+
+<!-- Charts & Spatial Heatmap Map -->
+<div class="two-col">
+  <div class="glass-card panel reveal">
+    <div class="panel-head">
+      <h2>AI Waste Distribution</h2>
+    </div>
+    <div style="margin-top:1rem; display: flex; gap: 1rem; flex-direction: column;">
+      <div>
+        <h3 style="font-size:0.9rem; margin-bottom:0.5rem; color:var(--muted)">Filtered Category Distribution</h3>
+        <canvas id="aiCategoryChart" style="max-height: 180px;"></canvas>
+      </div>
+      <div style="margin-top:1rem">
+        <h3 style="font-size:0.9rem; margin-bottom:0.5rem; color:var(--muted)">Filtered Severity Distribution</h3>
+        <canvas id="aiSeverityChart" style="max-height: 180px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-card panel reveal">
+    <div class="panel-head">
+      <h2>Incident Hotspot Map (Filtered: {{ total_count }} spots)</h2>
+    </div>
+    <div id="hotspotMap" class="map-box tall" style="height: 410px;"></div>
+  </div>
+</div>
+
+<!-- Top Hotspots list -->
+<div class="glass-card panel reveal">
+  <h2>Top 10 High-Density Waste Hotspots</h2>
+  <p class="muted" style="margin-bottom:1rem">Clusters of reports located within a radius of approximately 11 meters, sorted by recurring report count.</p>
+  {% if hotspots %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Barangay</th>
+        <th>Coordinates</th>
+        <th>Representative Address</th>
+        <th style="text-align: center;">Report Count</th>
+        <th style="text-align: center;">Max Priority Score</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in hotspots %}
+      <tr>
+        <td><strong>#{{ loop.index }}</strong></td>
+        <td>{{ h.barangay_name }}</td>
+        <td><span class="mono">{{ h.lat }}, {{ h.lng }}</span></td>
+        <td>{{ h.representative_address }}</td>
+        <td style="text-align: center;"><span class="status-badge s-InProgress" style="padding: 0.1rem 0.6rem; font-size: 0.8rem;">{{ h.reports_count }} reports</span></td>
+        <td style="text-align: center;"><span class="sev sev-high" style="background: rgba(181, 83, 42, 0.15); color: var(--red);">{{ h.highest_priority }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p>No coordinates data available to compute hotspots.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Render Category distribution
+  const catData = {{ by_category|tojson }};
+  EcoWatch.renderBarChart('aiCategoryChart', catData, 'Reports', true);
+
+  // Render Severity distribution
+  const sevData = {{ by_severity|tojson }};
+  EcoWatch.renderBarChart('aiSeverityChart', sevData, 'Reports', false);
+
+  // Map Setup
+  document.addEventListener("DOMContentLoaded", function() {
+    const el = document.getElementById("hotspotMap");
+    if (!el || typeof L === "undefined") return;
+
+    // Center map around Parañaque
+    const map = L.map("hotspotMap").setView([14.49, 121.01], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    // Marker colors mapping
+    const categoryColors = {
+      Biodegradable: "#6B8E23",
+      Recyclable: "#4F8A8B",
+      Hazardous: "#B5532A",
+      Residual: "#7A7A52"
+    };
+
+    // Hotspot points from backend
+    const hotspots = {{ hotspots|tojson }};
+    const bounds = [];
+
+    if (Array.isArray(hotspots) && hotspots.length) {
+      hotspots.forEach(function(h) {
+        // Red color intensity based on weight/count
+        const radius = Math.min(30, 8 + (h.reports_count * 2.5));
+        const circle = L.circleMarker([h.lat, h.lng], {
+          radius: radius,
+          fillColor: "#b5532a",
+          color: "#fff",
+          weight: 2,
+          fillOpacity: 0.65,
+        }).addTo(map);
+
+        circle.bindPopup(
+          "<strong>Hotspot Cluster</strong><br>" +
+          "Location: " + h.representative_address + "<br>" +
+          "Reports Count: <strong>" + h.reports_count + "</strong><br>" +
+          "Highest Priority: <strong>" + h.highest_priority + "/100</strong><br>" +
+          "Coordinates: " + h.lat + ", " + h.lng
+        );
+        bounds.push([h.lat, h.lng]);
+      });
+      if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+  });
+</script>
+{% endblock %}

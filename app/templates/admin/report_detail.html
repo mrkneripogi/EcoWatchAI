@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}{{ report.ticket_no }} — Admin{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div>
+    <a href="{{ url_for('admin.reports') }}" class="link">&larr; Back to reports</a>
+    <h1>{{ report.title }}</h1>
+    <p class="muted"><span class="mono">{{ report.ticket_no }}</span> ·
+      <span class="status-badge s-{{ report.status|replace(' ','') }}">{{ report.status }}</span></p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    {% if report.parent_report %}
+    <div class="glass-card panel reveal" style="border-left: 4px solid var(--blue); background: rgba(61, 126, 166, 0.08); padding: 1rem; margin-bottom: 1.2rem;">
+      <h3 style="font-size: 0.95rem; margin-bottom: 0.25rem;">Linked Duplicate Incident</h3>
+      <p style="font-size: 0.88rem; color: var(--muted);">This ticket has been linked to the primary report: 
+        <a class="link" href="{{ url_for('admin.report_detail', report_id=report.parent_report_id) }}"><span class="mono">{{ report.parent_report.ticket_no }}</span></a>.
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="glass-card panel reveal">
+      <h2>Incident Details</h2>
+      {% if report.image_path %}
+      <img class="report-image" src="{{ url_for('static', filename=report.image_path) }}" alt="Waste photo">
+      {% else %}<div class="no-image">No image uploaded</div>{% endif %}
+      <p class="report-desc">{{ report.description or 'No description provided.' }}</p>
+      <div class="detail-meta">
+        <div><span class="meta-label">Resident</span><span>{{ report.resident.full_name }}</span></div>
+        <div><span class="meta-label">Contact</span><span>{{ report.resident.contact_number or '—' }}</span></div>
+        <div><span class="meta-label">Barangay</span><span>{{ report.barangay.name }}</span></div>
+        <div><span class="meta-label">Location</span><span>{{ report.readable_address or '—' }}
+          {% if report.latitude %}({{ report.latitude }}, {{ report.longitude }}){% endif %}</span></div>
+        <div><span class="meta-label">Submitted</span><span>{{ report.date_submitted.strftime('%b %d, %Y %H:%M') }}</span></div>
+      </div>
+    </div>
+
+    <div class="glass-card panel reveal">
+      <h2>Update Status</h2>
+      <form method="POST" action="{{ url_for('admin.update_status', report_id=report.id) }}" class="form">
+        <label>New Status
+          <select name="status">
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if report.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Response Note
+          <textarea name="note" rows="3" placeholder="Add a note for the resident..."></textarea>
+        </label>
+        <button class="btn btn-primary">Save Update</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="detail-side">
+    <div class="glass-card panel reveal">
+      <h2>AI Classification</h2>
+      <div class="ai-block">
+        <div class="ai-cat" style="--c: {{ report.category_color }}">{{ report.waste_category or 'Unclassified' }}</div>
+
+        {% if report.ai_status %}
+        <div class="ai-row" style="margin-bottom: 0.5rem; align-items: center;">
+          <span>AI Status</span>
+          {% if report.ai_status == 'AI Verified' %}
+          <span class="status-badge s-Resolved">{{ report.ai_status }}</span>
+          {% elif report.ai_status == 'Needs Review' %}
+          <span class="status-badge s-Pending">{{ report.ai_status }}</span>
+          {% else %}
+          <span class="status-badge s-Rejected" style="font-size:0.7rem;">{{ report.ai_status }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="ai-row"><span>Severity</span><span class="sev sev-{{ report.severity|lower }}">{{ report.severity }}</span></div>
+        <div class="ai-row"><span>Confidence</span><span>{{ report.ai_confidence }}%</span></div>
+        <div class="ai-row"><span>Priority</span><span>{{ report.priority_score }}</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width: {{ report.ai_confidence }}%"></div></div>
+        <p class="ai-explain" style="margin-bottom: 0.8rem;">{{ report.ai_explanation }}</p>
+
+        {% if scoring_details %}
+        <div style="font-size: 0.8rem; background: rgba(0,0,0,0.03); padding: 0.6rem; border-radius: 8px; margin-bottom: 0.8rem;">
+          <strong style="display:block; margin-bottom:0.3rem; color:var(--dark-green);">Scoring Factors:</strong>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+            <span>Category ({{ scoring_details.category_score.category }}):</span>
+            <strong>+{{ scoring_details.category_score.value }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+            <span>Keywords:</span>
+            <strong>+{{ scoring_details.description_score.value }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+            <span>Sensitive Proximity:</span>
+            <strong>+{{ scoring_details.proximity_score.value }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>Hotspot Load ({{ scoring_details.hotspot_score.active_reports_count }} active):</span>
+            <strong>+{{ scoring_details.hotspot_score.value }}</strong>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if report.prediction_time_ms %}
+        <div style="font-size: 0.76rem; color: var(--muted); margin-bottom: 0.8rem;">
+          Prediction Latency: <span class="mono">{{ report.prediction_time_ms }} ms</span>
+        </div>
+        {% endif %}
+
+        <div style="border-top: 1px solid var(--line); padding-top: 0.8rem;">
+          <h3 style="font-size: 0.9rem; margin-bottom: 0.6rem; color: var(--dark-green)">Override AI Assessment</h3>
+          <form method="POST" action="{{ url_for('admin.correct_ai', report_id=report.id) }}" class="form" style="gap: 0.6rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.3rem;">
+              <label style="font-size: 0.74rem; font-weight:600; display:flex; flex-direction:column; gap:0.2rem;">Category
+                <select name="category" style="padding: 0.35rem 0.5rem; font-size: 0.8rem; border-radius: 8px;">
+                  <option value="Biodegradable" {% if report.waste_category == 'Biodegradable' %}selected{% endif %}>Biodegradable</option>
+                  <option value="Recyclable" {% if report.waste_category == 'Recyclable' %}selected{% endif %}>Recyclable</option>
+                  <option value="Hazardous" {% if report.waste_category == 'Hazardous' %}selected{% endif %}>Hazardous</option>
+                  <option value="Residual" {% if report.waste_category == 'Residual' %}selected{% endif %}>Residual</option>
+                </select>
+              </label>
+              <label style="font-size: 0.74rem; font-weight:600; display:flex; flex-direction:column; gap:0.2rem;">Severity
+                <select name="severity" style="padding: 0.35rem 0.5rem; font-size: 0.8rem; border-radius: 8px;">
+                  <option value="Low" {% if report.severity == 'Low' %}selected{% endif %}>Low</option>
+                  <option value="Moderate" {% if report.severity == 'Moderate' %}selected{% endif %}>Moderate</option>
+                  <option value="High" {% if report.severity == 'High' %}selected{% endif %}>High</option>
+                  <option value="Critical" {% if report.severity == 'Critical' %}selected{% endif %}>Critical</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="width: 100%; justify-content:center;">Apply Override</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    {% if report.duplicates.count() > 0 %}
+    <div class="glass-card panel reveal" style="border-top: 4px solid var(--amber);">
+      <h2>Linked Repeated Reports</h2>
+      <p class="status-badge s-Pending" style="margin-bottom:1rem; font-size: 0.78rem; font-weight: bold;">👥 {{ report.duplicate_count }} residents reported this</p>
+      <table class="data-table compact" style="font-size: 0.8rem;">
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Resident</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dup in report.duplicates.all() %}
+          <tr>
+            <td><span class="mono">{{ dup.ticket_no }}</span></td>
+            <td>{{ dup.resident.full_name }}</td>
+            <td>{{ dup.date_submitted.strftime('%b %d, %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="glass-card panel reveal">
+      <h2>Status Timeline</h2>
+      <ul class="timeline">
+        {% for h in history %}
+        <li class="timeline-item">
+          <span class="timeline-dot s-{{ h.new_status|replace(' ','') }}"></span>
+          <div class="timeline-body">
+            <strong>{{ h.new_status }}</strong>
+            <p>{{ h.notes }}</p>
+            <time>{{ h.created_at.strftime('%b %d, %H:%M') }}
+              {% if h.changer %}· {{ h.changer.full_name }}{% endif %}</time>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

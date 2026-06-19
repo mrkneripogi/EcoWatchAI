@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EcoWatch AI{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{% if current_user.is_authenticated or request.path != '/' %}
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="{{ url_for('auth.landing') }}">
+      <span class="brand-mark">EW</span>
+      <span class="brand-text">EcoWatch<span class="brand-accent">AI</span></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">&#9776;</button>
+
+    <div class="nav-links" id="navLinks">
+      {% if current_user.is_authenticated %}
+        {% if current_user.role == 'resident' %}
+          <a href="{{ url_for('resident.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('resident.submit') }}">Report Waste</a>
+          <a href="{{ url_for('resident.reports') }}">My Reports</a>
+          <a class="nav-bell" href="{{ url_for('resident.notifications') }}" onclick="var b = document.getElementById('nav-alert-badge'); if(b) b.style.display='none';">
+            Alerts
+            {% if unread_notifications > 0 %}<span class="badge-count" id="nav-alert-badge">{{ unread_notifications }}</span>{% endif %}
+          </a>
+        {% elif current_user.role == 'barangay_admin' %}
+          <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('admin.reports') }}">Reports</a>
+          <a href="{{ url_for('admin.schedules') }}">Schedules</a>
+        {% elif current_user.role == 'city_officer' %}
+          <a href="{{ url_for('city.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('city.reports') }}">All Reports</a>
+          <a href="{{ url_for('city.export_reports') }}">Export CSV</a>
+          <a href="{{ url_for('city.ai_analytics') }}">AI Analytics</a>
+        {% elif current_user.role == 'system_admin' %}
+          <a href="{{ url_for('sysadmin.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('sysadmin.users') }}">Users</a>
+          <a href="{{ url_for('sysadmin.barangays') }}">Barangays</a>
+          <a href="{{ url_for('sysadmin.audit_logs') }}">Audit Logs</a>
+          <a href="{{ url_for('sysadmin.ai_analytics') }}">AI Analytics</a>
+        {% endif %}
+        <span class="nav-user">{{ current_user.full_name }}</span>
+        <a class="btn-logout" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.public_dashboard') }}">Public Dashboard</a>
+        <a href="{{ url_for('auth.crew_schedule') }}">Crew Schedules</a>
+        <a href="{{ url_for('auth.login') }}" class="btn-logout" style="background: var(--forest); color: #fff; padding: 0.4rem 1.2rem;">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn-logout" style="background: rgba(107,142,35,0.15); padding: 0.4rem 1.2rem;">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="{% block main_class %}page-wrap{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

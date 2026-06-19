@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}All Reports — City Officer{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>All Reports</h1><p class="muted">Citywide waste reports across all barangays.</p></div>
+  <a href="{{ url_for('city.export_reports') }}" class="btn btn-primary">⬇ Export CSV</a>
+</div>
+
+<form method="GET" class="glass-card panel reveal filter-form">
+  <div class="filter-row">
+    <label>Barangay
+      <select name="barangay_id">
+        <option value="">All</option>
+        {% for b in barangays %}
+        <option value="{{ b.id }}" {% if filters.get('barangay_id') == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status"><option value="">All</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if filters.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></label>
+    <label>Category
+      <select name="category"><option value="">All</option>
+        {% for c in categories %}<option value="{{ c }}" {% if filters.get('category')==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select></label>
+    <label>Severity
+      <select name="severity"><option value="">All</option>
+        {% for s in severities %}<option value="{{ s }}" {% if filters.get('severity')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></label>
+    <div class="filter-actions">
+      <button class="btn btn-primary btn-sm">Apply</button>
+      <a href="{{ url_for('city.reports') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="glass-card panel reveal">
+{% if reports %}
+<table class="data-table">
+  <thead><tr><th>Ticket</th><th>Title</th><th>Barangay</th><th>Category</th><th>Severity</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+  <tr onclick="window.location='{{ url_for('city.report_detail', report_id=r.id) }}'" style="cursor: pointer;">
+    <td><span class="mono">{{ r.ticket_no }}</span></td>
+    <td>{{ r.title }}</td>
+    <td>{{ r.barangay.name }}</td>
+    <td><span class="cat-chip" style="--c: {{ r.category_color }}">{{ r.waste_category or '—' }}</span></td>
+    <td><span class="sev sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
+    <td><span class="status-badge s-{{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+    <td>{{ r.date_submitted.strftime('%b %d, %Y') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<div class="empty"><p>No reports match these filters.</p></div>{% endif %}
+</div>
+{% endblock %}

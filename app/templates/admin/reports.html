@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Reports — {{ barangay.name }}{% endblock %}
+{% block content %}
+<div class="page-head reveal">
+  <div><h1>Reports · {{ barangay.name }}</h1><p class="muted">Filter and manage incoming reports.</p></div>
+</div>
+
+<form method="GET" class="glass-card panel reveal filter-form">
+  <div class="filter-row">
+    <label>Status
+      <select name="status">
+        <option value="">All</option>
+        {% for s in ['Pending','In Progress','Scheduled','Resolved','Rejected'] %}
+        <option value="{{ s }}" {% if filters.get('status') == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select name="category">
+        <option value="">All</option>
+        {% for c in ['Biodegradable','Recyclable','Hazardous','Residual'] %}
+        <option value="{{ c }}" {% if filters.get('category') == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Severity
+      <select name="severity">
+        <option value="">All</option>
+        {% for s in ['Low','Moderate','High'] %}
+        <option value="{{ s }}" {% if filters.get('severity') == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>From <input type="date" name="date_from" value="{{ filters.get('date_from','') }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ filters.get('date_to','') }}"></label>
+    <div class="filter-actions">
+      <button class="btn btn-primary btn-sm">Apply</button>
+      <a href="{{ url_for('admin.reports') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="glass-card panel reveal">
+{% if reports %}
+<table class="data-table">
+  <thead><tr><th>Ticket</th><th>Title</th><th>Category</th><th>Severity</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+  <tr onclick="window.location='{{ url_for('admin.report_detail', report_id=r.id) }}'">
+    <td><span class="mono">{{ r.ticket_no }}</span></td>
+    <td>{{ r.title }}</td>
+    <td><span class="cat-chip" style="--c: {{ r.category_color }}">{{ r.waste_category or '—' }}</span></td>
+    <td><span class="sev sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
+    <td>{{ r.priority_score }}</td>
+    <td><span class="status-badge s-{{ r.status|replace(' ','') }}">{{ r.status }}</span></td>
+    <td>{{ r.date_submitted.strftime('%b %d') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>No reports match these filters.</p></div>
+{% endif %}
+</div>
+{% endblock %}
